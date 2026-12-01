@@ -68,6 +68,21 @@
             </intent-filter>
         </service>
 
+        <!-- "Duch pracowni": share a ChatGPT project link here to make it the wake target. -->
+        <activity
+            android:name=".ShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:label="@string/project_share_label"
+            android:theme="@style/Theme.GPTWake.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- "Duch pracowni": presses ChatGPT's voice button after a Project deep link. -->
         <service
             android:name=".VoiceTapService"

@@ -89,4 +89,7 @@
     <string name="notification_channel_desc">Shows whether wake word listening is running</string>
     <string name="vtap_label">GPTWake: przycisk głosu w projekcie</string>
     <string name="vtap_description">Po wybudzeniu otwiera projekt ChatGPT i naciska przycisk rozmowy głosowej. Działa tylko przez kilka sekund po wybudzeniu przez GPTWake.</string>
+    <string name="project_share_label">GPTWake Duch: ustaw projekt</string>
+    <string name="project_share_saved">Projekt ustawiony: %1$s</string>
+    <string name="project_share_invalid">To nie jest link do projektu ChatGPT (chatgpt.com/g/g-p-…)</string>
 </resources>

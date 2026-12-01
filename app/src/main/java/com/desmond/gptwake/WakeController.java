@@ -42,6 +42,7 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
     private long launchStartedAt;
     private enum Route { PROJECT, DIRECT, DEEPLINK }
     private Route lastRoute;
+    private String projectUrl;
     private long voiceEndCandidateSince;
     private long lastAcceptedHitMs;
     private volatile long rawHits;
@@ -315,7 +316,8 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
     }
 
     private Route firstRoute() {
-        String project = Cfg.projectUrl;
+        String project = ProjectStore.url(ctx);
+        projectUrl = project;
         if (project == null || project.isEmpty()) return Route.DIRECT;
         if (!VoiceTapService.isConnected()) {
             L.i("PROJECT_SKIPPED accessibility service not enabled");
@@ -329,7 +331,8 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
         L.i("CHATGPT_LAUNCH_ATTEMPT route=" + route);
         switch (route) {
             case PROJECT:
-                GptLauncher.launchProject(ctx, Cfg.projectUrl);
+                L.i("PROJECT_URL " + projectUrl);
+                GptLauncher.launchProject(ctx, projectUrl);
                 later(this::checkVoiceConfirm, PROJECT_CONFIRM_MS);
                 break;
             case DIRECT:
