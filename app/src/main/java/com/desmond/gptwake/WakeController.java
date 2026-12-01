@@ -324,12 +324,12 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
             L.i("PROJECT_SKIPPED accessibility service not enabled");
             return Route.DIRECT;
         }
-        // The project screen is an ordinary ChatGPT activity: it cannot show above the keyguard,
-        // so the voice button would be out of reach. Locked phone -> plain voice chat at once
-        // (AssistantActivity works under the lock screen) instead of a 12 s failed attempt.
+        // Only a lock that needs a PIN/pattern/biometric keeps the project screen out of reach.
+        // A swipe-only keyguard does not: the project route worked through it in testing, so
+        // isKeyguardLocked() (true for swipe too) was the wrong test.
         KeyguardManager km = ctx.getSystemService(KeyguardManager.class);
-        if (km != null && km.isKeyguardLocked()) {
-            L.i("PROJECT_SKIPPED keyguard locked, plain voice chat");
+        if (km != null && km.isDeviceLocked()) {
+            L.i("PROJECT_SKIPPED device locked (PIN/pattern), plain voice chat");
             return Route.DIRECT;
         }
         return Route.PROJECT;
