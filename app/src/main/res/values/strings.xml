@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GPTWake Duch</string>
+    <string name="tagline">Offline wake word · opens ChatGPT voice</string>
+
+    <string name="status_title">Status</string>
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+
+    <string name="wake_word_title">Wake word</string>
+    <string name="wake_word_hint">Use a different wake word (Chinese or English)</string>
+    <string name="wake_language">Wake word language</string>
+    <string name="language_chinese_english">Chinese / English</string>
+    <string name="language_japanese">Japanese</string>
+    <string name="wake_word_hint_japanese">Japanese phrase, e.g. おはようございます</string>
+    <string name="japanese_reading_hint">Kana reading (optional)</string>
+    <string name="japanese_example">Use もしもし (moshi moshi)</string>
+    <string name="japanese_reading_help">For names or kanji with another reading, enter the pronunciation in hiragana or katakana.</string>
+    <string name="japanese_wake_help">Say the complete phrase on its own, then pause briefly. Japanese uses offline speech recognition and may use more battery while people are speaking. Test your phrase before relying on it.</string>
+    <string name="japanese_matching_title">Japanese phrase matching</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_reset">Reset to default</string>
+
+    <string name="sensitivity_title">Sensitivity</string>
+    <string name="sensitivity_help">Lower is more sensitive and wakes by mistake more often; higher is stricter and misses more. Changing this restarts listening.</string>
+
+    <string name="permissions_title">Permissions</string>
+    <string name="setup_title">Setup</string>
+    <string name="setup_incomplete_title">A few more steps to go</string>
+    <string name="setup_incomplete_body">GPTWake needs the permissions below to work on the lock screen and with the screen off.</string>
+    <string name="action_continue">Continue setup</string>
+
+    <string name="perm_mic">Microphone</string>
+    <string name="perm_mic_why">Detects the wake word; audio never leaves the device</string>
+    <string name="perm_notif">Notifications</string>
+    <string name="perm_notif_why">Shows the ongoing listening status</string>
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_overlay_why">Required for lock-screen wake and start on boot</string>
+    <string name="perm_assistant">ChatGPT is the system default assistant</string>
+    <string name="perm_assistant_why">Otherwise ChatGPT can\'t get the microphone on the lock screen</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_open_settings">Open settings</string>
+
+    <string name="test_mode">Test mode</string>
+    <string name="test_mode_desc">Log hits only, don\'t open ChatGPT</string>
+
+    <string name="events_title">Recent events</string>
+    <string name="channel_listening">Wake word listening</string>
+    <string name="notification_listening">GPTWake is listening for the wake word</string>
+    <string name="privacy_note">Wake word detection runs entirely on this device; no audio is uploaded</string>
+
+    <!-- Status labels -->
+    <string name="status_listening">Listening</string>
+    <string name="status_listening_test">Listening (test mode)</string>
+    <string name="status_loading_model">Loading model</string>
+    <string name="status_launching">Opening ChatGPT</string>
+    <string name="status_voice_active">ChatGPT voice in progress</string>
+    <string name="status_reacquiring">Resuming listening</string>
+    <string name="status_paused_call">Paused for a call</string>
+    <string name="status_error">Something went wrong</string>
+    <string name="status_stopped">Not running</string>
+    <string name="status_starting">Starting</string>
+    <string name="mic_on">Mic on</string>
+    <string name="mic_off">Mic off</string>
+
+    <!-- Snackbars / misc -->
+    <string name="msg_no_settings_page">No matching settings page on this device</string>
+    <string name="msg_dict_loading">Loading dictionary…</string>
+    <string name="msg_wake_word_changed">Wake word changed to “%1$s”</string>
+    <string name="msg_wake_word_reset">Default wake word restored</string>
+
+    <!-- Wake word validation -->
+    <string name="err_dict_not_loaded">The dictionary is still loading</string>
+    <string name="err_empty">The wake word is empty</string>
+    <string name="err_unsupported_han">Unsupported Chinese character: %1$s</string>
+    <string name="err_unknown_english">Not in the English dictionary: %1$s</string>
+    <string name="err_unsupported_char">Unsupported character for this language: %1$s</string>
+    <string name="err_too_long">Keep the Japanese phrase and its reading to 40 characters each</string>
+    <string name="err_select_japanese">Select Japanese to use hiragana or katakana</string>
+    <string name="err_japanese_reading_required">This kanji reading is unknown. Enter its kana reading.</string>
+    <string name="err_japanese_reading">Enter a pronunciation in hiragana or katakana</string>
+    <string name="warn_japanese_short">Only %1$d mora. A distinctive phrase of 6–12 mora reduces accidental wakes.</string>
+    <string name="err_unparseable">Couldn\'t parse this wake word</string>
+    <string name="err_unsupported_phone">Sound not supported by the model: %1$s</string>
+    <string name="warn_too_short">Warning: only about %1$d syllables. Short wake words trigger false wakes easily — 4–6 syllables is recommended.</string>
+
+    <!-- Notification -->
+    <string name="action_stop_listening">Stop listening</string>
+    <string name="notification_channel_desc">Shows whether wake word listening is running</string>
+    <string name="vtap_label">GPTWake: przycisk głosu w projekcie</string>
+    <string name="vtap_description">Po wybudzeniu otwiera projekt ChatGPT i naciska przycisk rozmowy głosowej. Działa tylko przez kilka sekund po wybudzeniu przez GPTWake.</string>
+</resources>

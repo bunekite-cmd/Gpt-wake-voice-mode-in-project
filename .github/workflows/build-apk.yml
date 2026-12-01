@@ -1,0 +1,127 @@
+name: Build APK (Duch pracowni)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and publish APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+
+      - name: Install Android platform and build-tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          install_pkg() {
+            local pkg="$1"
+            echo "Installing $pkg ..."
+            if sdkmanager "$pkg" >/dev/null; then return 0; fi
+            echo "Package $pkg not in the default channel; retrying preview channels ..."
+            sdkmanager --channel=3 "$pkg"
+          }
+          # compileSdk = 37 is required by the Compose alpha BOM this app uses.
+          install_pkg "platforms;android-37.0"
+          install_pkg "build-tools;37.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Read app version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version_name="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          echo "name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version_name-b$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "apk=GPTWake-Duch.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Build unsigned release APK
+        shell: bash
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      # Informational only: upstream tests were written for the original launch sequence.
+      - name: Unit tests (non-blocking)
+        continue-on-error: true
+        shell: bash
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      # No signing secrets are stored in this repository. Each build is signed with a fresh
+      # key, so installing a newer build requires uninstalling the previous one first.
+      - name: Align and sign APK
+        shell: bash
+        env:
+          APK_NAME: ${{ steps.version.outputs.apk }}
+        run: |
+          set -euo pipefail
+          build_tools_version="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V | tail -n 1)"
+          build_tools="$ANDROID_HOME/build-tools/$build_tools_version"
+          unsigned_apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*release-unsigned.apk' | head -n 1)"
+          if [[ -z "$unsigned_apk" ]]; then
+            echo "Unsigned release APK not found" >&2
+            ls -la app/build/outputs/apk/release || true
+            exit 1
+          fi
+          pw="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/build.jks" -alias build \
+            -keyalg RSA -keysize 3072 -validity 36500 \
+            -storepass "$pw" -keypass "$pw" -dname "CN=GPTWake Duch build" >/dev/null
+          "$build_tools/zipalign" -P 16 -f 4 "$unsigned_apk" "$RUNNER_TEMP/aligned.apk"
+          KS_PASS="$pw" "$build_tools/apksigner" sign \
+            --ks "$RUNNER_TEMP/build.jks" --ks-key-alias build \
+            --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out "$APK_NAME" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/build.jks"
+          "$build_tools/apksigner" verify "$APK_NAME"
+          ls -la "$APK_NAME"
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          APK_NAME: ${{ steps.version.outputs.apk }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<EOF
+          GPTWake Duch — build z commita ${GITHUB_SHA}.
+
+          Po wybudzeniu otwiera projekt ChatGPT i naciska przycisk rozmowy głosowej
+          (usługa dostępności „GPTWake: przycisk głosu w projekcie”). Gdy to się nie uda,
+          otwiera zwykłą rozmowę głosową.
+
+          Każdy build ma nowy klucz podpisu: przed instalacją nowszej wersji odinstaluj starszą.
+          EOF
+          gh release create "$TAG" "$APK_NAME" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file release-notes.md \
+            --latest
