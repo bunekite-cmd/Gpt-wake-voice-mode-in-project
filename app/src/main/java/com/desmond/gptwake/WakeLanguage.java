@@ -2,7 +2,7 @@ package com.desmond.gptwake;
 
 /** Recognition language is independent of the Android display language. */
 public enum WakeLanguage {
-    ZH_EN("zh-en"), JAPANESE("ja");
+    ZH_EN("zh-en"), JAPANESE("ja"), POLISH("pl");
 
     public final String id;
 
@@ -11,6 +11,8 @@ public enum WakeLanguage {
     }
 
     public static WakeLanguage fromId(String id) {
-        return "ja".equals(id) ? JAPANESE : ZH_EN;
+        if ("ja".equals(id)) return JAPANESE;
+        if ("pl".equals(id)) return POLISH;
+        return ZH_EN;
     }
 }

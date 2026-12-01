@@ -34,6 +34,7 @@ public final class KwsEngine {
     private volatile KeywordSpotter spotter;
     private volatile OnlineStream stream;
     private volatile JapaneseWakeEngine japanese;
+    private volatile PolishWakeEngine polish;
     private WakeWordStore.Selection selection = new WakeWordStore.Selection(
             WakeLanguage.ZH_EN, WakeWordStore.DEFAULT_PHRASE, WakeWordStore.DEFAULT_LINE, "");
     /** Custom keyword line; when set it is passed to createStream() instead of keywords.txt. */
@@ -48,7 +49,7 @@ public final class KwsEngine {
             new java.util.concurrent.atomic.AtomicLong();
 
     public boolean isLoaded() {
-        return spotter != null || japanese != null;
+        return spotter != null || japanese != null || polish != null;
     }
 
     public synchronized void configure(WakeWordStore.Selection selection) {
@@ -57,13 +58,19 @@ public final class KwsEngine {
     }
 
     public synchronized void load(AssetManager assets) throws Exception {
+        if (selection.language == WakeLanguage.POLISH) {
+            if (polish != null) return;
+            release();
+            polish = PolishWakeEngine.load(assets);
+            return;
+        }
         if (selection.language == WakeLanguage.JAPANESE) {
             if (japanese != null) return;
             release();
             japanese = JapaneseWakeEngine.load(assets);
             return;
         }
-        if (japanese != null) release();
+        if (japanese != null || polish != null) release();
         if (spotter != null) return;
 
         try {
@@ -116,6 +123,12 @@ public final class KwsEngine {
     }
 
     public synchronized void newStream() {
+        if (polish != null) {
+            polish.newStream(selection.phrase);
+            L.i("PL_STREAM_NEW phrase=" + selection.phrase
+                    + " tolerance=" + PolishText.tolerance(keywordsThreshold));
+            return;
+        }
         if (japanese != null) {
             japanese.newStream(selection.phrase, selection.japaneseReading);
             L.i("JA_STREAM_NEW phrase=" + selection.phrase);
@@ -143,6 +156,7 @@ public final class KwsEngine {
 
     public synchronized void releaseStream() {
         if (japanese != null) japanese.releaseStream();
+        if (polish != null) polish.releaseStream();
         OnlineStream s = stream;
         stream = null;
         if (s != null) {
@@ -156,6 +170,10 @@ public final class KwsEngine {
 
     /** Feeds one frame and returns the detected keyword, or null. */
     public synchronized String accept(float[] samples, int sampleRate) {
+        if (polish != null) {
+            acceptCalls.incrementAndGet();
+            return polish.accept(samples, sampleRate);
+        }
         if (japanese != null) {
             acceptCalls.incrementAndGet();
             return japanese.accept(samples, sampleRate);
@@ -191,6 +209,9 @@ public final class KwsEngine {
         JapaneseWakeEngine ja = japanese;
         japanese = null;
         if (ja != null) ja.release();
+        PolishWakeEngine pl = polish;
+        polish = null;
+        if (pl != null) pl.release();
         KeywordSpotter sp = spotter;
         spotter = null;
         if (sp != null) {

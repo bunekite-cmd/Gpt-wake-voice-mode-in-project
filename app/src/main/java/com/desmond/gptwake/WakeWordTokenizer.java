@@ -204,6 +204,7 @@ public final class WakeWordTokenizer {
     }
 
     public Result convert(String phrase, WakeLanguage language, String japaneseReading) {
+        if (language == WakeLanguage.POLISH) return convertPolish(phrase);
         if (language != WakeLanguage.JAPANESE) return convert(phrase);
         String p = JapaneseText.normalizeInput(phrase);
         if (p.isEmpty()) return Result.fail(Err.EMPTY, null);
@@ -228,6 +229,22 @@ public final class WakeWordTokenizer {
         }
         return new Result(true, "", reading, "",
                 mora < 4 ? Err.JAPANESE_TOO_SHORT : Err.NONE, null, mora);
+    }
+
+    /** "Duch pracowni": Polish phrases go to Whisper as text; only validate and count syllables. */
+    private static Result convertPolish(String phrase) {
+        String p = PolishText.normalizeInput(phrase);
+        if (p.isEmpty()) return Result.fail(Err.EMPTY, null);
+        if (p.codePointCount(0, p.length()) > 60) return Result.fail(Err.TOO_LONG, null);
+        for (int c : p.codePoints().toArray()) {
+            if (!PolishText.isPhraseCharacter(c)) {
+                return Result.fail(Err.UNSUPPORTED_CHAR, new String(Character.toChars(c)));
+            }
+        }
+        if (PolishText.compact(p).isEmpty()) return Result.fail(Err.UNPARSEABLE, null);
+        int syllables = PolishText.syllables(p);
+        return new Result(true, "", PolishText.compact(p), "",
+                syllables < 4 ? Err.TOO_SHORT : Err.NONE, null, syllables);
     }
 
     /** Rough syllable estimate, used by the UI to warn about over-short phrases. */

@@ -92,4 +92,9 @@
     <string name="project_share_label">GPTWake Duch: ustaw projekt</string>
     <string name="project_share_saved">Projekt ustawiony: %1$s</string>
     <string name="project_share_invalid">To nie jest link do projektu ChatGPT (chatgpt.com/g/g-p-…)</string>
+    <string name="language_polish">Polski</string>
+    <string name="wake_word_hint_polish">Polskie hasło, np. Pracownio, obudź się</string>
+    <string name="polish_example">Wstaw: Pracownio, obudź się</string>
+    <string name="polish_wake_help">Polski działa przez rozpoznawanie mowy Whisper na telefonie: powiedz całe hasło i zrób krótką pauzę. Suwak czułości ustala tolerancję dopasowania (niżej = bardziej tolerancyjnie). Linie PL_ASR_HEARD w zdarzeniach pokazują, co usłyszał przy prawie trafionym haśle.</string>
+    <string name="polish_engine_label">polski · Whisper</string>
 </resources>

@@ -68,6 +68,13 @@ public final class WakeWordStore {
             save(c, phrase, result.keywordLine);
             return;
         }
+        if (language == WakeLanguage.POLISH) {
+            sp(c).edit().putString("phrase", PolishText.normalizeInput(phrase))
+                    .putString("language", language.id).remove("japanese_reading")
+                    .remove("line").commit();
+            L.i("WAKEWORD_SAVED language=pl phrase=" + phrase);
+            return;
+        }
         sp(c).edit().putString("phrase", JapaneseText.normalizeInput(phrase))
                 .putString("language", language.id).putString("japanese_reading", result.readable)
                 .remove("line").commit();

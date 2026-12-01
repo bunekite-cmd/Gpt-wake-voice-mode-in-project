@@ -23,6 +23,30 @@ abstract class PrepareJapaneseModels : DefaultTask() {
     }
 }
 
+abstract class PreparePolishModels : DefaultTask() {
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+    @get:InputFile abstract val fetchScript: RegularFileProperty
+    @get:InputFile abstract val checksums: RegularFileProperty
+    @get:Inject abstract val execOperations: ExecOperations
+
+    @TaskAction
+    fun prepare() {
+        execOperations.exec {
+            commandLine("bash", fetchScript.get().asFile.absolutePath,
+                outputDirectory.get().dir("pl").asFile.absolutePath)
+        }
+    }
+}
+
+// "Duch pracowni": Whisper base for Polish wake phrases.
+val preparePolishModels by tasks.registering(PreparePolishModels::class) {
+    group = "build setup"
+    description = "Fetch and verify the pinned offline Polish recognition models"
+    fetchScript.set(rootProject.layout.projectDirectory.file("tools/fetch-polish-deps.sh"))
+    checksums.set(layout.projectDirectory.file("src/main/assets/pl/SHA256SUMS"))
+    outputDirectory.set(layout.buildDirectory.dir("generated/polishAssets"))
+}
+
 val prepareJapaneseModels by tasks.registering(PrepareJapaneseModels::class) {
     group = "build setup"
     description = "Fetch and verify the pinned offline Japanese recognition models"
@@ -42,8 +66,8 @@ android {
         applicationId = "com.desmond.gptwake.duch"
         minSdk = 32
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.1.0-duch.3"
+        versionCode = 7
+        versionName = "1.2.0-duch.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += "arm64-v8a"
@@ -108,6 +132,8 @@ android {
 androidComponents.onVariants { variant ->
     variant.sources.assets?.addGeneratedSourceDirectory(prepareJapaneseModels,
         PrepareJapaneseModels::outputDirectory)
+    variant.sources.assets?.addGeneratedSourceDirectory(preparePolishModels,
+        PreparePolishModels::outputDirectory)
 }
 
 kotlin {

@@ -349,6 +349,7 @@ private fun WakeWordCard(
     var reading by rememberSaveable { mutableStateOf("") }
     val language = WakeLanguage.fromId(languageId)
     val japanese = language == WakeLanguage.JAPANESE
+    val polish = language == WakeLanguage.POLISH
     val result = remember(typed, reading, language, tokenizer) {
         if (typed.isBlank()) null else tokenizer?.convert(typed, language, reading)
     }
@@ -360,8 +361,11 @@ private fun WakeWordCard(
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            if (current.language == WakeLanguage.JAPANESE) current.japaneseReading
-            else current.keywordLine.substringBefore(" @"),
+            when (current.language) {
+                WakeLanguage.JAPANESE -> current.japaneseReading
+                WakeLanguage.POLISH -> stringResource(R.string.polish_engine_label)
+                else -> current.keywordLine.substringBefore(" @")
+            },
             style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -374,8 +378,11 @@ private fun WakeWordCard(
                     selected = language == option,
                     onClick = { languageId = option.id },
                     label = {
-                        Text(stringResource(if (option == WakeLanguage.JAPANESE)
-                            R.string.language_japanese else R.string.language_chinese_english))
+                        Text(stringResource(when (option) {
+                            WakeLanguage.JAPANESE -> R.string.language_japanese
+                            WakeLanguage.POLISH -> R.string.language_polish
+                            else -> R.string.language_chinese_english
+                        }))
                     },
                     modifier = Modifier.testTag("wakeLanguage-${option.id}"),
                 )
@@ -385,14 +392,25 @@ private fun WakeWordCard(
         OutlinedTextField(
             value = typed,
             onValueChange = { typed = it },
-            label = { Text(stringResource(if (japanese) R.string.wake_word_hint_japanese
-                else R.string.wake_word_hint)) },
+            label = { Text(stringResource(when {
+                japanese -> R.string.wake_word_hint_japanese
+                polish -> R.string.wake_word_hint_polish
+                else -> R.string.wake_word_hint
+            })) },
             singleLine = true,
             isError = result != null && !result.ok,
             shape = MaterialTheme.shapes.large,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("wakePhraseInput"),
         )
+
+        if (polish) {
+            TextButton(
+                onClick = { typed = "Pracownio, obudź się"; reading = "" },
+                modifier = Modifier.testTag("polishExample"),
+            ) { Text(stringResource(R.string.polish_example)) }
+            Hint(stringResource(R.string.polish_wake_help))
+        }
 
         if (japanese) {
             TextButton(
