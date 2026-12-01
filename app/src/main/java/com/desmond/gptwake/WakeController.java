@@ -1,5 +1,6 @@
 package com.desmond.gptwake;
 
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.res.AssetManager;
 import android.os.SystemClock;
@@ -321,6 +322,14 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
         if (project == null || project.isEmpty()) return Route.DIRECT;
         if (!VoiceTapService.isConnected()) {
             L.i("PROJECT_SKIPPED accessibility service not enabled");
+            return Route.DIRECT;
+        }
+        // The project screen is an ordinary ChatGPT activity: it cannot show above the keyguard,
+        // so the voice button would be out of reach. Locked phone -> plain voice chat at once
+        // (AssistantActivity works under the lock screen) instead of a 12 s failed attempt.
+        KeyguardManager km = ctx.getSystemService(KeyguardManager.class);
+        if (km != null && km.isKeyguardLocked()) {
+            L.i("PROJECT_SKIPPED keyguard locked, plain voice chat");
             return Route.DIRECT;
         }
         return Route.PROJECT;
