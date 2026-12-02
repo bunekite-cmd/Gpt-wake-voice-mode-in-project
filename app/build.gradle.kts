@@ -66,8 +66,8 @@ android {
         applicationId = "com.desmond.gptwake.duch"
         minSdk = 32
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.2.0-duch.5"
+        versionCode = 9
+        versionName = "1.2.0-duch.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += "arm64-v8a"

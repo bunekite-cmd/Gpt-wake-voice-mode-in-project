@@ -55,9 +55,27 @@ public final class GptLauncher {
      * ordinary activity, it cannot show above the keyguard like AssistantActivity.
      */
     public static boolean launchProject(Context context, String projectUrl) {
+        VoiceTapService.arm(12_000);
+        PowerManager pm = context.getSystemService(PowerManager.class);
+        if (pm != null && !pm.isInteractive()) {
+            try {
+                wakeScreen(context);   // legacy path; only works where TURN_SCREEN_ON is granted
+                context.startActivity(new Intent(context, WakeScreenActivity.class)
+                        .putExtra(WakeScreenActivity.EXTRA_URL, projectUrl)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION
+                                | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS));
+                L.i("PROJECT_LAUNCH_VIA_WAKE_SCREEN");
+                return true;
+            } catch (Throwable t) {
+                L.e("WAKE_SCREEN_LAUNCH_FAIL", t);
+            }
+        }
+        return openProject(context, projectUrl);
+    }
+
+    /** Opens the project screen in ChatGPT; VoiceTapService then presses the voice button. */
+    static boolean openProject(Context context, String projectUrl) {
         try {
-            wakeScreen(context);
-            VoiceTapService.arm(12_000);
             context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(projectUrl))
                     .setPackage(GPT_PACKAGE)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
@@ -70,7 +88,7 @@ public final class GptLauncher {
         }
     }
 
-    /** The accessibility tap needs a visible, resumed ChatGPT window. */
+    /** Legacy screen wake; ignored for current target SDKs unless TURN_SCREEN_ON is granted. */
     @SuppressWarnings("deprecation")
     private static void wakeScreen(Context context) {
         PowerManager pm = context.getSystemService(PowerManager.class);
